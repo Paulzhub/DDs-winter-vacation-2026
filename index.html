@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en" class="loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DDs Winter Vacation Trip</title>
+<meta name="claude:search" content="A festive, mobile-first road-trip microsite for a family winter drive from Dharamshala to Khajjiar in Himachal Pradesh. It introduces the family, compares two routes on a to-scale interactive 3D map you can pinch, spin and open full screen, and has trivia cards for each stop, a snow-driving checklist and a car-games bingo with scores. Christmas colours, synthesised jingle-bell music, a loading screen, curtain transitions and falling snow that reacts to touch and scroll; like an illustrated travel advent calendar.">
+<script>try{var t=localStorage.getItem('dd-theme');t=t?JSON.parse(t):null;document.documentElement.dataset.theme=document.documentElement.dataset.theme||t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE  warm, playful, practical: a family holiday with a careful driver at the wheel
+   IDEA   a Christmas travel advent calendar: every stop on the road is a door with a story behind it
+   PICTURE a snowy Himalayan road with the family's red car carrying a tree, then a to-scale 3D model of both routes
+   COLOUR pine green leads, cranberry red supports, gold accents; snow-cream by day, pine night after dark
+   TYPE   Mountains of Christmas for titles, Nunito for reading
+   LAYOUT loader, hero, crew, routes, sticky 3D map with stop cards, plan, kit, games; curtains between sections */
+:root{--bg:#f7f2ea;--ink:#1c2a23;--muted:#55655d;--card:rgba(255,255,255,.9);--line:#e3dacb;--pine:#1f5c45;--red:#c8102e;--gold:#9c6a08;--goldf:#e0a526;--s1:#bcd8ee;--s2:#f7f2ea;--m1:#7d97a8;--m2:#4d6b5f;--road:#5d5a55;color-scheme:light}
+:root[data-theme=dark]{--bg:#08171a;--ink:#eef4f0;--muted:#a6bbb1;--card:rgba(12,33,32,.86);--line:#21403a;--pine:#80d3aa;--red:#ff5d70;--gold:#f2c14e;--goldf:#f2c14e;--s1:#050f17;--s2:#0f2c2c;--m1:#2b4552;--m2:#173a33;--road:#2a2d31;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg);scroll-padding-top:72px;transition:background .4s}html.loading{overflow:hidden}
+body{margin:0;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Mountains of Christmas',Georgia,serif;line-height:1.05;text-wrap:balance;margin:0 0 .35em}
+h2{font-size:clamp(34px,6vw,50px);color:var(--pine)}
+p{margin:0 0 .8em}a{color:var(--pine)}
+.band{position:relative;z-index:1;padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.btn{min-height:44px;padding:10px 16px;border-radius:999px;border:2px solid var(--pine);background:transparent;color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.on{background:var(--pine);color:var(--bg)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.strips{display:flex}.strips i{flex:1;background:var(--pine)}.strips i:nth-child(3n+2){background:var(--red)}.strips i:nth-child(3n){background:var(--goldf)}
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#loader{position:fixed;inset:0;z-index:500;display:grid;place-items:center;text-align:center;padding:24px}
+#loader .strips{position:absolute;inset:0}
+#loader .lin{position:relative;background:var(--bg);color:var(--ink);border-radius:26px;padding:28px 22px;width:min(440px,100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+#loader h1{font-size:clamp(38px,10vw,56px);color:var(--red)}
+.lbar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;margin:14px 0 6px;border:2px solid var(--pine)}
+.lbar i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--red) 0 12px,#fff 12px 24px);transition:width .4s}
+#lgo{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:14px}#lgo[hidden]{display:none}
+.lsled{font-size:15px;font-weight:700;color:var(--muted);min-height:1.5em;margin:0}
+</style>
+<div id="loader" role="dialog" aria-label="Loading">
+  <div class="strips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="lin">
+    <h1>DDs Winter Vacation Trip</h1>
+    <p class="lsled" id="lmsg">Packing the Brezza…</p>
+    <div class="lbar" role="progressbar" aria-label="Loading progress" aria-valuemin="0" aria-valuemax="100"><i id="lprog"></i></div>
+    <p class="small muted" id="lpct" style="margin:0">0%</p>
+    <div id="lgo" hidden><button class="btn on" id="gom">Start with music</button><button class="btn" id="goq">Start quietly</button></div>
+  </div>
+</div>
+<script>
+window.LD={n:0,total:5,done:false,msgs:['Packing the Brezza…','Loading the snow…','Tuning the sleigh bells…','Checking the snow chains…','Warming up the engine…','Ready for the road!'],
+ tick:function(){if(this.done)return;this.n=Math.min(this.total,this.n+1);this.show()},
+ show:function(){var p=Math.round(this.n/this.total*100),b=document.getElementById('lprog');b.style.width=p+'%';b.parentNode.setAttribute('aria-valuenow',p);document.getElementById('lpct').textContent=p+'%';document.getElementById('lmsg').textContent=this.msgs[this.n];if(this.n>=this.total){this.done=true;document.getElementById('lgo').hidden=false}}};
+function ld(){LD.tick()}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(ld,ld);
+setTimeout(function(){if(!LD.done){LD.n=LD.total;LD.show()}},9000);
+</script>
+
+<canvas id="snow" aria-hidden="true"></canvas>
+<div id="pcurt" class="strips" aria-hidden="true" style="position:fixed;inset:0;z-index:400;pointer-events:none;visibility:hidden"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+<style>
+.top{position:sticky;top:0;z-index:30;display:flex;gap:6px;align-items:center;padding:6px max(4vw,12px);background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top b{font-family:'Mountains of Christmas',serif;font-size:22px;color:var(--red);flex:none}
+.top nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+.top nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:12px 10px;border-radius:999px}
+.ib{flex:none;width:44px;padding:0}
+#theme .sun{display:none}:root[data-theme=dark] #theme .sun{display:block}:root[data-theme=dark] #theme .moon{display:none}
+#music .off{display:block}#music .onn{display:none}#music.on .off{display:none}#music.on .onn{display:block}
+@media(max-width:480px){.top b{display:none}}
+</style>
+<header class="top">
+  <b>DD's trip</b>
+  <nav aria-label="Sections"><a href="#crew">Crew</a><a href="#routes">Routes</a><a href="#journey">3D journey</a><a href="#plan">Plan</a><a href="#kit">Snow kit</a><a href="#games">Car games</a></nav>
+  <button id="music" class="btn ib" aria-pressed="false" aria-label="Christmas music on or off">
+    <svg class="off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.4"/></svg>
+    <svg class="onn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
+  </button>
+  <button id="theme" class="btn ib" aria-label="Switch light or dark mode">
+    <svg class="moon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg>
+    <svg class="sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+  </button>
+</header>
+
+<style>
+.hero{display:grid;gap:18px;align-items:center}
+.hero h1{font-size:clamp(46px,11vw,92px);color:var(--red);margin-bottom:.15em}
+.hero .sub{font-size:clamp(17px,2.4vw,21px);font-weight:700}
+.cd{display:flex;gap:8px;margin:14px 0 6px;flex-wrap:wrap}
+.cd div{background:var(--pine);color:var(--bg);border-radius:14px;padding:8px 12px;text-align:center;min-width:68px}
+.cd b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.cd span{font-size:13px;font-weight:700}
+#scene{width:100%;height:auto;border-radius:22px;display:block;border:1px solid var(--line);box-shadow:0 18px 40px -24px rgba(0,0,0,.5)}
+#scene .s1{stop-color:var(--s1)}#scene .s2{stop-color:var(--s2)}#scene .m1{fill:var(--m1)}#scene .m2{fill:var(--m2)}
+#scene .cap{fill:#fff}#scene .moon{fill:#fff6d8}#scene .tr{fill:var(--pine)}#scene .road{stroke:var(--road)}#scene .lane{stroke:#f2c14e}
+#scene .body{fill:#c8102e}#scene .win{fill:#cfe8f5}#scene .wh{fill:#1b1b1b}#scene .hub{fill:#bbb}#scene .xt{fill:#1f6b4b}#scene .star{fill:#f2c14e}#scene .orn{fill:#f2c14e}#scene .sk{fill:#e9b98f}
+@media(min-width:900px){.hero{grid-template-columns:1fr 1.15fr}}
+</style>
+<section class="band" id="top">
+  <div class="in hero">
+    <div>
+      <h1>DDs Winter Vacation Trip</h1>
+      <p class="sub">DD, Jane, Paulz and Bibinou: from Harmony House, Dharamshala to Aanantham Country Resort, Khajjiar</p>
+      <p class="muted">Thu 17 – Sat 19 December 2026 · one red Brezza · far too many snacks</p>
+      <div class="cd" id="cd" aria-live="off"></div>
+      <p class="small muted">Countdown to an 8 am start on 17 December.</p>
+    </div>
+    <svg id="scene" viewBox="0 0 400 260" role="img" aria-label="The family's red car with four people inside and a Christmas tree on the roof, driving along a snowy mountain road">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+        <symbol id="t" viewBox="0 0 20 40"><path d="M10 0 L19 16 H14 L20 30 H0 L6 16 H1Z"/><rect x="8.5" y="30" width="3" height="8" fill="#5b3b22"/></symbol>
+      </defs>
+      <rect width="400" height="260" fill="url(#sky)"/>
+      <circle cx="322" cy="48" r="20" class="moon"/>
+      <path d="M0 170 L60 96 L105 140 L170 58 L236 134 L292 78 L352 128 L400 98 V260 H0Z" class="m1"/>
+      <path d="M170 58 L150 83 L161 79 L170 88 L179 78 L190 83Z M60 96 L46 113 L55 110 L61 117 L68 110 L75 114Z M292 78 L276 98 L285 95 L293 102 L300 94 L308 97Z" class="cap"/>
+      <path d="M0 205 L80 152 L150 192 L232 146 L322 188 L400 160 V260 H0Z" class="m2"/>
+      <g class="tr"><use href="#t" x="18" y="160" width="20" height="40"/><use href="#t" x="44" y="170" width="16" height="32"/><use href="#t" x="128" y="176" width="18" height="36"/><use href="#t" x="250" y="166" width="20" height="40"/><use href="#t" x="276" y="174" width="15" height="30"/><use href="#t" x="352" y="168" width="20" height="40"/></g>
+      <path d="M-10 240 C120 228 260 236 410 226" class="road" stroke-width="30" fill="none"/>
+      <path d="M-10 240 C120 228 260 236 410 226" class="lane" stroke-width="2" stroke-dasharray="10 12" fill="none"/>
+      <g id="car"><g transform="translate(14 188)">
+        <path d="M30 4 L44 -20 L58 4Z" class="xt"/><circle cx="40" cy="-4" r="2" class="orn"/><circle cx="49" cy="-8" r="2" fill="#c8102e"/>
+        <path d="M44 -27 l2 4 4.4 .6 -3.2 3 .8 4.4 -4 -2.1 -4 2.1 .8 -4.4 -3.2 -3 4.4 -.6z" class="star"/>
+        <path d="M10 22 L16 8 Q18 4 24 4 H60 Q66 4 69 9 L76 20 Q82 21 82 27 V33 H4 V27 Q4 22 10 22Z" class="body"/>
+        <path d="M20 10 H39 V20 H16Z M43 10 H60 L66 20 H43Z" class="win"/>
+        <circle cx="25" cy="17" r="3.6" class="sk"/><circle cx="34" cy="17" r="3.6" class="sk"/><circle cx="49" cy="16" r="3.8" class="sk"/><circle cx="58" cy="16" r="3.8" class="sk"/>
+        <path d="M45 14 L49 8 L53 14Z" fill="#c8102e"/><path d="M22 15 L25 10 L28 15Z" fill="#1f6b4b"/>
+        <circle cx="21" cy="34" r="7.5" class="wh"/><circle cx="21" cy="34" r="3" class="hub"/><circle cx="66" cy="34" r="7.5" class="wh"/><circle cx="66" cy="34" r="3" class="hub"/>
+      </g></g>
+    </svg>
+  </div>
+</section>
+
+<style>
+.crew{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.mem{text-align:center;position:relative}
+.mem svg{width:120px;height:120px;display:block;margin:0 auto 6px}
+.mem h3{font-size:32px;color:var(--red);margin-bottom:0}
+.mem .rel{font-weight:800;color:var(--muted);margin:0 0 6px}
+.badge{display:inline-block;font-weight:800;font-size:14px;padding:4px 12px;border-radius:999px;background:var(--pine);color:var(--bg);margin-bottom:8px}
+.mem.home{border-style:dashed}.mem.home svg{filter:grayscale(.45)}.mem.home .badge{background:var(--muted)}
+.seat{margin-top:16px}
+</style>
+<section class="band" id="crew">
+  <div class="in">
+    <h2>Meet the crew</h2>
+    <p>Four are going and one is staying home, huhu. Here's everyone's job for the trip.</p>
+    <div class="crew" id="crewlist"></div>
+    <div class="card seat rv"><b>Who sits where:</b> DD drives, Jane rides up front as navigator, and Paulz and Bibinou share the back seat with the snack bag between them as the border. Window-seat arguments are settled by bingo.</div>
+  </div>
+</section>
+
+<style>
+.rgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.route h3{font-size:32px;margin-bottom:.1em}
+.route.a h3{color:var(--red)}.route.b h3{color:var(--gold)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:12px 0}
+.facts dt{color:var(--muted);font-weight:700}.facts dd{margin:0;font-weight:800}
+.pill{display:inline-block;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--red);color:#fff}
+.route.b .pill{background:var(--goldf);color:#1c1300}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.note{border-inline-start:5px solid var(--goldf)}
+</style>
+<section class="band" id="routes">
+  <div class="in">
+    <h2>Two ways up the mountain</h2>
+    <p>Both routes are the same as far as Banikhet. There they split: one climbs through Dalhousie, the other drops down to Chamba and climbs back up.</p>
+    <div class="rgrid">
+      <article class="card route a rv">
+        <span class="pill">Route A</span>
+        <h3>Via Dalhousie</h3>
+        <p>Shorter and the classic way in, through the old hill station and the deodar forest at Lakkarmandi.</p>
+        <dl class="facts"><dt>Distance</dt><dd>about 150 km</dd><dt>Drive time</dt><dd>5–6 hours</dd><dt>Snow risk</dt><dd>Higher: Lakkarmandi gets blocked first</dd><dt>Best when</dt><dd>The forecast is clear</dd></dl>
+        <div class="links"><a class="btn" href="https://www.google.com/maps/dir/32.1971,76.3545/32.2197,76.1728/32.4060,75.9804/32.4823,75.9084/32.5496,75.9449/32.5387,75.9710/32.5343,76.0155/Aanantham+Country+Resort,+Khajjiar">Open in Google Maps</a></div>
+      </article>
+      <article class="card route b rv">
+        <span class="pill">Route B</span>
+        <h3>Via Chamba</h3>
+        <p>Lower and less likely to have snow. It follows the Ravi valley to Chamba, then makes a 22 km climb up to Khajjiar.</p>
+        <dl class="facts"><dt>Distance</dt><dd>about 190 km</dd><dt>Drive time</dt><dd>6–7 hours</dd><dt>Snow risk</dt><dd>Lower: only the last climb is high</dd><dt>Best when</dt><dd>Snow is forecast for the 17th</dd></dl>
+        <div class="links"><a class="btn" href="https://www.google.com/maps/dir/32.1971,76.3545/32.2197,76.1728/32.4060,75.9804/32.4823,75.9084/32.5496,75.9449/32.5534,76.1258/Aanantham+Country+Resort,+Khajjiar">Open in Google Maps</a></div>
+      </article>
+    </div>
+    <div class="card note rv" style="margin-top:16px">
+      <p><b>Staying out of Punjab.</b> Everything from Dharamshala to Lahru, and from Tunuhatti onwards, is in Himachal. The short Lahru → Tunuhatti link runs right along the Punjab border, and it hasn't been confirmed that it stays in Himachal. Jane, as navigator, keep Lahru and Tunuhatti as stops in Google Maps. If the line goes through Dunera, Dhar Kalan or Bhatwan, that bit is in Punjab, so ask locally in Lahru.</p>
+      <p class="small muted" style="margin:0">Distances and times are rough estimates from Dharamshala. Your start point and destination: <a href="https://maps.app.goo.gl/pwERSTSruz2oQjPH8">Harmony House</a> · <a href="https://maps.app.goo.gl/CK5zRE4Q7YyYp1wy8">Aanantham Country Resort</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.rsw{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.jgrid{display:grid;gap:14px}
+#mapbox{position:sticky;top:58px;z-index:5;height:46vh;min-height:280px;border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
+body.mapfull #journey{z-index:350}
+#mapbox.full,#mapbox:fullscreen{position:fixed;inset:0;top:0;height:100%;width:100%;z-index:300;border-radius:0;border:0;background:var(--bg)}
+#mapbox:-webkit-full-screen{position:fixed;inset:0;height:100%;width:100%;background:var(--bg)}
+#map{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#mapbox.isfull #map{touch-action:none}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lbl{position:absolute;transform:translate(-50%,-130%);white-space:nowrap;font-size:12px;font-weight:800;background:var(--card);color:var(--ink);padding:2px 8px;border-radius:999px;border:1px solid var(--line)}
+.lbl.act{font-size:15px;background:var(--red);color:#fff;border-color:transparent}
+.mctl{position:absolute;right:8px;bottom:8px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+.mctl .btn{min-width:44px;padding:0 10px;background:var(--card);font-size:14px}
+.mtl{position:absolute;left:10px;top:10px;display:flex;gap:8px;align-items:center;pointer-events:none}
+#north{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center}
+#sbar{position:absolute;left:12px;bottom:12px;font-size:13px;font-weight:800;color:var(--ink);pointer-events:none}
+#sbar i{display:block;height:8px;border:2px solid var(--ink);border-top:0;margin-top:2px;width:60px}
+.mapfail{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center}
+#stops{list-style:none;margin:0;padding:6px 0 34vh;display:grid;gap:16px}
+.stop{display:grid;grid-template-columns:44px 1fr;gap:12px;transition:transform .3s,border-color .3s}
+.stop .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pine);color:var(--bg);font-weight:800}
+.stop.act{border-color:var(--red);transform:scale(1.015)}.stop.act .n{background:var(--red);color:#fff}
+.stop h3{font-size:30px;color:var(--pine);margin-bottom:.1em}
+.stop .tag{font-weight:700;color:var(--muted)}
+.stop ul{margin:0 0 10px;padding-left:18px}.stop li{margin-bottom:6px}
+.tip{background:color-mix(in srgb,var(--goldf) 18%,transparent);border-radius:12px;padding:8px 12px;margin:0}
+@media(min-width:900px){.jgrid{grid-template-columns:1.25fr 1fr;align-items:start}#mapbox{top:72px;height:calc(100vh - 96px)}#stops{padding-bottom:40vh}}
+</style>
+<section class="band" id="journey">
+  <div class="in">
+    <h2>The journey, stop by stop</h2>
+    <p>Scroll the stops and the little red sleigh moves along the route. Drag sideways to spin the map, pinch to zoom, or go full screen to explore.</p>
+    <div class="rsw" role="group" aria-label="Choose a route">
+      <button class="btn on" data-r="A" aria-pressed="true">Route A · via Dalhousie</button>
+      <button class="btn" data-r="B" aria-pressed="false">Route B · via Chamba</button>
+    </div>
+  </div>
+  <div class="in jgrid">
+    <div id="mapbox" data-lenis-prevent>
+      <canvas id="map" aria-label="3D map, to scale, of the route from Dharamshala to Khajjiar"></canvas>
+      <div id="labels"></div>
+      <div class="mtl"><div id="north" aria-label="North"><svg width="22" height="22" viewBox="0 0 24 24"><path id="narrow" d="M12 2 L17 14 H7Z" fill="#c8102e"/><text x="12" y="23" text-anchor="middle" font-size="9" font-weight="800" fill="currentColor">N</text></svg></div></div>
+      <div id="sbar"><span>10 km</span><i></i></div>
+      <div class="mctl">
+        <button class="btn" id="vex" aria-pressed="false">Heights ×1</button>
+        <button class="btn" id="zin" aria-label="Zoom in">+</button>
+        <button class="btn" id="zout" aria-label="Zoom out">−</button>
+        <button class="btn" id="fs" aria-label="Full screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path id="fsi" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
+      </div>
+    </div>
+    <ol id="stops"></ol>
+  </div>
+  <div class="in"><p class="small muted">Map: stop positions and distances are to scale (see the scale bar). Heights are true scale at ×1 and approximate, built from each stop's elevation and the Dhauladhar range. Lines join the stops directly. The real roads wind a lot more.</p></div>
+</section>
+
+<style>
+.days{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.day h3{font-size:30px;color:var(--red)}
+.day ul{margin:0;padding-left:18px}.day li{margin-bottom:6px}
+.wx{margin-top:16px}
+</style>
+<section class="band" id="plan">
+  <div class="in">
+    <h2>Three days, one happy family</h2>
+    <div class="days">
+      <article class="card day rv"><h3>Thu 17 · Drive up</h3><ul><li>Hug Danny Buoy goodbye and leave Harmony House by 8 am, with breakfast packed.</li><li>Snacks and fuel in Shahpur. DD fills the tank to the top in Banikhet.</li><li>Pick Route A or B at Banikhet. Jane makes the call, depending on the forecast and what the locals say.</li><li>Check in from 2 pm. Hot chocolate on the terrace.</li></ul></article>
+      <article class="card day rv"><h3>Fri 18 · Khajjiar day</h3><ul><li>Morning walk around the meadow and the lake, a 4–5 minute stroll from the resort.</li><li>Visit Khajji Nag temple. Bibinou takes the family photo with the giant Shiva statue behind.</li><li>If the roads are clear, take a short forest walk at Kalatop. If it snows, hold a snowman contest with Bibinou as judge.</li><li>Have an early dinner, video call Danny Buoy and stargaze if the sky clears.</li></ul></article>
+      <article class="card day rv"><h3>Sat 19 · Home</h3><ul><li>Check out by 11 am.</li><li>Ask the resort staff which way down is clear, then take that route in reverse.</li><li>Try to be past the high stretch by 3 pm, before the shaded bends ice over.</li><li>Back home to Danny Buoy with souvenirs, and a week left to Christmas.</li></ul></article>
+    </div>
+    <div class="card note wx rv">
+      <p><b>Weather check.</b> IMD's two-week outlook issued on 3 December expects above-normal rain and snow in the mid and high hills for 11–17 December, and above-normal precipitation in parts of Chamba for 18–24 December. Snow at Khajjiar is quite possible. Paulz, check the IMD Shimla bulletin again on 15–16 December. If a western disturbance is due on the 17th, take Route B or leave a day later.</p>
+      <p class="small muted" style="margin:0">Forecast as of 7 December 2026, so things can change.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.kit{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.chk label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:8px 6px;border-radius:12px;cursor:pointer}
+.chk input{width:22px;height:22px;margin-top:2px;accent-color:var(--red);flex:none}
+.chk input:checked+span{text-decoration:line-through;color:var(--muted)}
+.who{font-size:13px;font-weight:800;color:var(--red);white-space:nowrap}
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 12px}.prog i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+</style>
+<section class="band" id="kit">
+  <div class="in">
+    <h2>Getting the Brezza ready for snow</h2>
+    <div class="kit">
+      <div class="card rv"><h3 style="font-size:28px">Car and kit checklist</h3><p class="small muted" style="margin:0">Each job has a suggested owner. Swap them around as you like.</p><div class="prog"><i id="kp"></i></div><ul class="chk" id="kitlist"></ul></div>
+      <div class="card rv"><h3 style="font-size:28px">DD's rules for snow driving</h3><ul id="drive" style="padding-left:20px;margin:0;display:grid;gap:8px"></ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.players{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.players button{min-height:44px;padding:6px 14px;border-radius:999px;border:2px solid var(--pc);background:transparent;color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer}
+.players button[aria-pressed=true]{background:var(--pc);color:#fff}
+.bingo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:520px}
+.bingo button{min-height:80px;border-radius:16px;border:2px dashed var(--pine);background:var(--card);color:var(--ink);font:800 14px Nunito,sans-serif;cursor:pointer;padding:6px;display:grid;place-items:center;gap:2px}
+.bingo button.hit{color:#fff;border-style:solid;border-color:transparent}
+.bingo small{font-size:12px;opacity:.95}
+.gwrap{display:grid;gap:20px}
+@media(min-width:900px){.gwrap{grid-template-columns:auto 1fr;align-items:start}}
+#bmsg{font-weight:800;color:var(--red);min-height:1.5em;margin:10px 0}
+.score{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:6px}
+.score li{display:flex;justify-content:space-between;gap:10px;font-weight:800;border-bottom:1px solid var(--line);padding:6px 0}
+</style>
+<section class="band" id="games">
+  <div class="in">
+    <h2>Himalayan I-spy bingo</h2>
+    <div class="gwrap">
+      <div class="card rv">
+        <p class="small muted" style="margin:0 0 6px">Who spotted it?</p>
+        <div class="players" id="players"></div>
+        <div class="bingo" id="bingo"></div>
+        <p id="bmsg" aria-live="polite"></p>
+        <button class="btn" id="breset">Start a new card</button>
+      </div>
+      <div class="card rv">
+        <h3 style="font-size:28px">Scoreboard</h3>
+        <ul class="score" id="score"></ul>
+        <p>Pick who spotted it, then tap the square. If you get a full row, column or diagonal, you choose the next song. Whoever has the most squares when you reach Khajjiar gets the first hot chocolate. DD's eyes stay on the road, so his squares count double.</p>
+        <p class="muted small">Danny Buoy can't play this time, huhu, so send him a photo of the winning card. Squares stay saved on this phone, so the game survives tunnels and bad network.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+footer{position:relative;z-index:1;padding:30px max(5vw,16px) 50px;text-align:center}
+footer p{max-width:640px;margin:0 auto .5em}
+</style>
+<footer>
+  <p style="font-family:'Mountains of Christmas',serif;font-size:30px;color:var(--red)">Drive safe and have a merry, snowy trip!</p>
+  <p>We'll miss you, Danny Buoy. Huhu.</p>
+  <p class="small muted">Distances, drive times and map heights are rough guides. Before the high stretch, check live road conditions on the day with Google Maps, the resort or local taxi drivers. Music: "Jingle Bells" (James Lord Pierpont, 1857), played live in your browser.</p>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onload="ld()" onerror="ld()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" onload="ld()" onerror="ld()"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" onload="ld()" onerror="ld()"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" onload="ld()" onerror="ld()"></script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const root=document.documentElement;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const hasG=!!window.gsap&&!RM;
+let lenis=null;
+
+/* ---------- family ---------- */
+const FACE=(bg,hat,extra='',mouth='M50 80 Q60 89 70 80')=>`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="${bg}"/>${extra}<circle cx="60" cy="68" r="27" fill="#ecc19a"/><circle cx="50" cy="66" r="3.2" fill="#222"/><circle cx="70" cy="66" r="3.2" fill="#222"/><circle cx="44" cy="75" r="4" fill="#f29a9a" opacity=".6"/><circle cx="76" cy="75" r="4" fill="#f29a9a" opacity=".6"/><path d="${mouth}" stroke="#7a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>${hat}</svg>`;
+const SANTA='<path d="M30 54 Q58 12 96 46 L90 52 Q62 40 34 58Z" fill="#c8102e"/><rect x="28" y="48" width="64" height="11" rx="5.5" fill="#fff"/><circle cx="96" cy="46" r="7" fill="#fff"/>';
+const CREW=[
+ {id:'dd',name:'DD',rel:'Father',going:true,c:'#c8102e',job:'Chief driver and snow-chain champion. His word is final on the road.',svg:FACE('#f6d5d9',SANTA,'','M50 80 Q60 89 70 80')+''},
+ {id:'jane',name:'Jane',rel:'Mother',going:true,c:'#1f7a55',job:'Co-pilot and navigator. Keeper of the route plan and the hot chocolate thermos.',svg:FACE('#d7efe3','<path d="M42 44 q-8-14 -18-14 M36 36 q-10 0 -12-8 M78 44 q8-14 18-14 M84 36 q10 0 12-8" stroke="#7a4a22" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="60" cy="74" r="4.5" fill="#d7263d"/>','<path d="M30 70 Q28 36 60 36 Q92 36 90 70 L90 96 Q76 90 76 70 L44 70 Q44 90 30 96Z" fill="#4a2c1a"/>')},
+ {id:'paulz',name:'Paulz',rel:'Eldest son',going:true,c:'#2f6fd0',job:'DJ, map master and builder of this website. Checks the weather every hour.',svg:FACE('#d9e6fb','<path d="M34 52 Q50 8 98 30 L86 50Z" fill="#1f7a55"/><rect x="32" y="46" width="58" height="9" rx="4.5" fill="#f2c14e"/><circle cx="98" cy="30" r="5" fill="#f2c14e"/><path d="M32 66 a28 28 0 0 1 56 0" stroke="#333" stroke-width="5" fill="none"/><rect x="26" y="62" width="10" height="16" rx="4" fill="#333"/><rect x="84" y="62" width="10" height="16" rx="4" fill="#333"/>')},
+ {id:'bibi',name:'Bibinou',rel:'Middle child (daughter)',going:true,c:'#b0479b',job:'Bingo referee, chief photographer and judge of the snowman contest.',svg:FACE('#f4dcef','<path d="M34 58 a26 26 0 0 1 52 0" stroke="#b0479b" stroke-width="5" fill="none"/><circle cx="33" cy="66" r="10" fill="#f7a8d8"/><circle cx="87" cy="66" r="10" fill="#f7a8d8"/><path d="M60 40 l-12 -8 v16Z M60 40 l12 -8 v16Z" fill="#c8102e"/>','<path d="M34 64 Q34 38 60 38 Q86 38 86 64 Z" fill="#2b1a10"/>')},
+ {id:'danny',name:'Danny Buoy',rel:'Youngest (and naughtiest)',going:false,c:'#777',job:'Not coming this time, huhu. Guardian of the house, with first pick of the souvenirs.',svg:FACE('#e4e4e4','<path d="M28 50 Q66 6 100 56 L92 58 Q68 34 32 58Z" fill="#c8102e" transform="rotate(-10 60 50)"/><rect x="26" y="46" width="66" height="10" rx="5" fill="#fff" transform="rotate(-10 60 50)"/><circle cx="100" cy="56" r="7" fill="#fff"/><path d="M47 73 q-2 6 0 8 q2 -2 0 -8Z" fill="#6cc3f0"/>','','M50 84 Q60 76 70 84')}
+];
+$('#crewlist').innerHTML=CREW.map(m=>`<article class="card mem rv${m.going?'':' home'}">${m.svg}<h3>${m.name}</h3><p class="rel">${m.rel}</p><span class="badge">${m.going?'Going on the trip':'Staying home, huhu'}</span><p class="small">${m.job}</p></article>`).join('');
+
+/* ---------- data ---------- */
+const STOPS=[
+ {id:'harmony',name:'Harmony House',lat:32.1971,lon:76.3545,el:1250,tag:'Sidhpur, Dharamshala: the start line',
+  t:['Norbulingka Institute is just down the road. Tibetan artists there keep thangka painting, woodcarving and statue-making alive.','Dhauladhar, the snowy wall behind Dharamshala, roughly means "white ridge". Wave goodbye to it, and to Danny Buoy at the gate.','Christmas bonus: St John in the Wilderness, a stone church from the 1850s in the deodar forest near McLeod Ganj, looks lovely in December.'],
+  tip:'Leave by 8 am. Paulz downloads offline Google Maps for the whole area, because the network gets patchy in the hills.'},
+ {id:'gaggal',name:'Gaggal',lat:32.1651,lon:76.2634,el:770,tag:'Kangra Airport town',
+  t:['This is where Kangra Airport is. Bibinou, see if you can spot a plane coming in over the valley.','Kangra Valley gave its name to "Kangra paintings": tiny, detailed 18th-century artworks, often showing Krishna among flowering trees.'],
+  tip:'Last easy stretch of wide road, so make it the morning chai stop.'},
+ {id:'shahpur',name:'Shahpur',lat:32.2197,lon:76.1728,el:700,tag:'Snacks, cash and fuel',
+  t:['From here the road leaves the busy Kangra–Pathankot highway and heads north into the quieter hills of Chamba district.'],
+  tip:'Use the ATM and stock up on snacks and water. The next towns are small.'},
+ {id:'lahru',name:'Lahru',lat:32.4060,lon:75.9804,el:650,tag:'Welcome to Chamba district',
+  t:['Chamba was a kingdom for over a thousand years. Raja Sahil Varman founded its capital around 920 AD and named it after his daughter, Champavati.','The road here is being widened to two lanes, so watch for roadwork.'],
+  tip:'Jane checks the map here. The next link runs right along the Punjab border.'},
+ {id:'tunuhatti',name:'Tunuhatti',lat:32.4823,lon:75.9084,el:600,tag:'Joining the Chamba highway',
+  t:['This little town sits right on the Himachal–Punjab border. From here you\'re on the highway that climbs all the way to Chamba.'],
+  tip:'Make sure you join the highway here and haven\'t been routed through Dunera in Punjab.'},
+ {id:'banikhet',name:'Banikhet',lat:32.5496,lon:75.9449,el:1500,tag:'The fork in the road',
+  t:['The river you follow on Route B is the Ravi, one of the five rivers that gave Punjab its name ("panj aab" means five waters). You follow a Punjab river without ever entering Punjab!','Route A turns up to Dalhousie here. Route B rolls downhill towards Chamba and the Chamera Lake reservoir.'],
+  tip:'DD fills the tank to the top here, and asks a local driver whether Lakkarmandi is open.'},
+ {id:'dalhousie',name:'Dalhousie',lat:32.5387,lon:75.9710,el:1970,tag:'Old hill station on five hills',
+  t:['The British founded it in 1854 and named it after Lord Dalhousie, the Governor-General of India at the time.','Rabindranath Tagore came here as a 12-year-old in 1873, and Subhas Chandra Bose spent months here in 1937.','St John\'s Church (1863) near Gandhi Chowk is one of the town\'s oldest churches. It\'s a good spot for a Christmas family photo.'],
+  tip:'Gandhi Chowk has hot snacks and clean washrooms. Stretch your legs before the forest climb.'},
+ {id:'lakkarmandi',name:'Lakkarmandi',lat:32.5343,lon:76.0155,el:2400,tag:'Highest point on Route A',
+  t:['The name means "timber market", from when deodar logs were traded here.','It\'s the gateway to Kalatop Wildlife Sanctuary and to Dainkund Peak (2,755 m). The wind in the trees at Dainkund hums, which is why locals call it the singing hill.'],
+  tip:'This is the stretch most likely to have snow. DD puts the chains on the front wheels before the ice, not on it.'},
+ {id:'chamba',name:'Chamba',lat:32.5534,lon:76.1258,el:1000,tag:'Low valley town on the Ravi',
+  t:['The Chamba rumal is a handkerchief embroidered so neatly that it looks the same on both sides. It has its own GI tag, and it makes a perfect souvenir for Danny Buoy.','The Chaugan is a big green in the middle of town, and the Bhuri Singh Museum has been open since 1908.','Try Chamba chukh, a fiery local chilli sauce. Grown-ups only!'],
+  tip:'Have lunch here. The last 22 km to Khajjiar is narrow and twisty, so whoever gets carsick takes the window seat.'},
+ {id:'khajjiar',name:'Khajjiar',lat:32.5533,lon:76.0615,el:1920,tag:'The "Mini Switzerland of India"',
+  t:['In 1992 a Swiss diplomat officially nicknamed Khajjiar "Mini Switzerland". A stone from here was sent to Switzerland to sit in Bern.','The Khajji Nag temple by the meadow, dedicated to a serpent god, dates back to around the 12th century.','The meadow sits at about 1,920 m, ringed by deodar trees, with a small lake in the middle.'],
+  tip:'Snowball fights on the meadow are allowed. Snowballs aimed at DD are not.'},
+ {id:'aanantham',name:'Aanantham Country Resort',lat:32.5525,lon:76.0640,el:1930,tag:'Home for two nights',
+  t:['It\'s a 4–5 minute walk from Khajjiar Lake and the Khajji Nag temple.','Check-in is from 2 pm and check-out is by 11 am. There\'s a garden, a terrace and a kids\' play area.'],
+  tip:'Park facing downhill, leave the car in gear instead of relying on the handbrake, and lift the wipers off the glass overnight.'}
+];
+const ROUTES={A:['harmony','gaggal','shahpur','lahru','tunuhatti','banikhet','dalhousie','lakkarmandi','khajjiar','aanantham'],B:['harmony','gaggal','shahpur','lahru','tunuhatti','banikhet','chamba','khajjiar','aanantham']};
+const byId=Object.fromEntries(STOPS.map(s=>[s.id,s]));
+let route='A',active='harmony';
+
+/* ---------- theme ---------- */
+const themeHooks=[];
+function setTheme(t){root.dataset.theme=t;store.set('dd-theme',t);themeHooks.forEach(f=>f(t))}
+$('#theme').addEventListener('click',()=>setTheme(root.dataset.theme==='dark'?'light':'dark'));
+
+/* ---------- countdown ---------- */
+const go=new Date(2026,11,17,8,0,0);
+function tick(){const ms=go-new Date(),el=$('#cd');
+ if(ms<=0){el.innerHTML='<div style="padding:12px 16px"><b>On the road!</b></div>';return}
+ const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,s=Math.floor(ms/1e3)%60;
+ el.innerHTML=[[d,'days'],[h,'hours'],[m,'mins'],[s,'secs']].map(([v,l])=>`<div><b>${String(v).padStart(2,'0')}</b><span>${l}</span></div>`).join('')}
+tick();setInterval(tick,1000);
+
+/* ---------- music: Jingle Bells, synthesised ---------- */
+const Music=(()=>{let ctx,master,wet,noise,timer=null,on=false,loopAt=0,ei=0;
+ const f=n=>{const m={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]],o=+n.slice(-1);return 440*Math.pow(2,((o+1)*12+m-69)/12)};
+ const B=.34;
+ const head=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5]];
+ const e1=[['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2]],e2=[['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+ const RT={C:'C3',F:'F3',D:'D3',G:'G3'},FT={C:'G3',F:'C4',D:'A3',G:'D4'};
+ const EV=[];let t=0;
+ for(const[notes,ch]of[[head.concat(e1),'CCCCFCDG'],[head.concat(e2),'CCCCFCGC']]){const s0=t;for(const[n,d]of notes){EV.push({k:'m',f:f(n),t,d});t+=d}
+  [...ch].forEach((c,i)=>{EV.push({k:'b',f:f(RT[c]),t:s0+i*4,d:2});EV.push({k:'b',f:f(FT[c]),t:s0+i*4+2,d:2})})}
+ const LEN=t+4;for(let b=0;b<t;b+=.5)EV.push({k:'s',t:b,v:b%1?.45:1});EV.sort((a,b)=>a.t-b.t);
+ function bell(fr,tm,d){const len=Math.max(.6,d*B*1.7),g=ctx.createGain();[[1,1],[2.01,.28],[3.02,.1]].forEach(([r,a])=>{const o=ctx.createOscillator(),ga=ctx.createGain();o.frequency.value=fr*r;ga.gain.value=a;o.connect(ga).connect(g);o.start(tm);o.stop(tm+len+.05)});
+  g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(.16,tm+.008);g.gain.exponentialRampToValueAtTime(.0008,tm+len);g.connect(master);g.connect(wet)}
+ function bass(fr,tm,d){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=fr;g.gain.setValueAtTime(0,tm);g.gain.linearRampToValueAtTime(.13,tm+.02);g.gain.exponentialRampToValueAtTime(.001,tm+d*B);o.connect(g).connect(master);o.start(tm);o.stop(tm+d*B+.05)}
+ function sleigh(tm,v){const s=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noise;hp.type='highpass';hp.frequency.value=7500;g.gain.setValueAtTime(.045*v,tm);g.gain.exponentialRampToValueAtTime(.0008,tm+.11);s.connect(hp).connect(g).connect(master);s.start(tm);s.stop(tm+.13)}
+ function sched(){const ahead=ctx.currentTime+.4;for(;;){const ev=EV[ei],tm=loopAt+ev.t*B;if(tm>ahead)break;if(tm>=ctx.currentTime-.02){if(ev.k==='m')bell(ev.f,tm,ev.d);else if(ev.k==='b')bass(ev.f,tm,ev.d);else sleigh(tm,ev.v)}ei++;if(ei>=EV.length){ei=0;loopAt+=LEN*B}}}
+ function init(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;ctx=new AC();master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+  const dl=ctx.createDelay(),fb=ctx.createGain();dl.delayTime.value=.27;fb.gain.value=.3;wet=ctx.createGain();wet.gain.value=.22;wet.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(master);
+  noise=ctx.createBuffer(1,ctx.sampleRate*.2,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return true}
+ function start(){try{if(!ctx&&!init())return false;ctx.resume();master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setTargetAtTime(.55,ctx.currentTime,.3);loopAt=ctx.currentTime+.15;ei=0;clearInterval(timer);timer=setInterval(sched,80);on=true;return true}catch(e){return false}}
+ function stop(){on=false;if(!ctx)return;master.gain.setTargetAtTime(0,ctx.currentTime,.12);clearInterval(timer);timer=null;setTimeout(()=>{if(!on)ctx.suspend()},500)}
+ document.addEventListener('visibilitychange',()=>{if(!ctx||!on)return;document.hidden?ctx.suspend():ctx.resume()});
+ return{start,stop,get on(){return on}};
+})();
+function setMusic(v){const ok=v?Music.start():(Music.stop(),true);const b=$('#music'),is=v&&ok;b.classList.toggle('on',is);b.setAttribute('aria-pressed',is)}
+$('#music').addEventListener('click',()=>setMusic(!Music.on));
+
+/* ---------- stops list ---------- */
+let io;
+function renderStops(){
+ const ids=ROUTES[route];
+ $('#stops').innerHTML=ids.map((id,i)=>{const s=byId[id];return `<li class="stop card${id===active?' act':''}" data-id="${id}"><div class="n">${i+1}</div><div><h3>${s.name}</h3><p class="tag">${s.tag}</p><ul>${s.t.map(x=>`<li>${x}</li>`).join('')}</ul><p class="tip"><b>Family tip:</b> ${s.tip}</p></div></li>`}).join('');
+ if(io)io.disconnect();
+ io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)setActive(e.target.dataset.id)})},{rootMargin:'-58% 0px -32% 0px'});
+ $$('.stop').forEach(li=>io.observe(li));
+ if(window.ScrollTrigger)ScrollTrigger.refresh();
+}
+function setActive(id){if(!ROUTES[route].includes(id))id='harmony';active=id;$$('.stop').forEach(li=>li.classList.toggle('act',li.dataset.id===id));if(MAP)MAP.go(id)}
+
+function dot(soft){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(soft?.25:.45,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)}
+
+/* ---------- 3D route map, to scale ---------- */
+const MAP=(()=>{
+ const cv=$('#map'),box=$('#mapbox');
+ if(!window.THREE){box.insertAdjacentHTML('beforeend','<div class="mapfail muted">The 3D map couldn\'t load here. The stop cards below still have everything.</div>');return null}
+ let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return null}
+ R.setPixelRatio(Math.min(devicePixelRatio,2));
+ const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.05,400);
+ S.add(new THREE.HemisphereLight(0xffffff,0x2d3d33,.95));const dl=new THREE.DirectionalLight(0xfff4e0,.8);dl.position.set(-12,14,8);S.add(dl);
+ // 1 unit = 2 km on every axis: 55 units per degree of latitude, scaled by cos(latitude) for longitude
+ const K=55,KM=111.2/K,UPK=1/KM,CL=Math.cos(32.37*Math.PI/180);
+ const P=s=>({x:(s.lon-76.13)*K*CL,z:-(s.lat-32.37)*K,e:s.el/1000*UPK});
+ const pts=STOPS.map(P);
+ // Dhauladhar crest: from Indrahar Pass (4,342 m) west to the Jot saddle (about 2,300 m) and east beyond
+ const A=P({lat:32.2975,lon:76.3812}),Bj=P({lat:32.47,lon:76.07}),E=P({lat:32.23,lon:76.62});
+ function segD(x,z,a,b){const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz)));return[Math.hypot(x-a.x-dx*t,z-a.z-dz*t),t]}
+ const H=(x,z)=>{let a=0,b=0;for(const p of pts){const w=1/Math.pow((x-p.x)**2+(z-p.z)**2+1.5,1.6);a+=w*p.e;b+=w}let h=a/b;
+  const[d1,t1]=segD(x,z,Bj,A),[d2]=segD(x,z,A,E);const r1=(2.3+2.1*t1)*UPK*Math.exp(-d1*d1/(2*2.3*2.3)),r2=4.4*UPK*Math.exp(-d2*d2/(2*2.6*2.6));
+  h=Math.max(h,r1,r2);return h+(Math.sin(x*.9)*Math.cos(z*.8)*.12+Math.sin(x*2.1+z*1.7)*.05)*UPK};
+ const g=new THREE.PlaneGeometry(48,40,140,116);g.rotateX(-Math.PI/2);
+ const pos=g.attributes.position,col=new Float32Array(pos.count*3),c=new THREE.Color();
+ const lo=new THREE.Color(0x6b9455),mid=new THREE.Color(0x2c5a3e),hi=new THREE.Color(0x9fb0b4),top=new THREE.Color(0xffffff);
+ for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),h=H(x,z),km=h*KM;pos.setY(i,h);
+  if(km<1.3)c.copy(lo).lerp(mid,Math.max(0,km-.5)/.8);else if(km<2.8)c.copy(mid).lerp(hi,(km-1.3)/1.5);else c.copy(hi).lerp(top,Math.min(1,(km-2.8)/.8));col.set([c.r,c.g,c.b],i*3)}
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
+ const terrain=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95,metalness:0}));S.add(terrain);
+ let vex=1;const curves={},tubes={},stopT={};
+ function buildRoutes(){for(const r of ['A','B']){if(tubes[r]){S.remove(tubes[r]);tubes[r].geometry.dispose()}
+  const ids=ROUTES[r],arr=[],tm={};let L=0;
+  ids.forEach((id,i)=>{const a=P(byId[id]);if(!i){arr.push(new THREE.Vector3(a.x,H(a.x,a.z)*vex+.1,a.z));tm[id]=0;return}
+   const p=P(byId[ids[i-1]]),n=Math.max(4,Math.round(Math.hypot(a.x-p.x,a.z-p.z)*2));for(let k=1;k<=n;k++){const x=p.x+(a.x-p.x)*k/n,z=p.z+(a.z-p.z)*k/n,v=new THREE.Vector3(x,H(x,z)*vex+.1,z);L+=v.distanceTo(arr[arr.length-1]);arr.push(v)}tm[id]=L});
+  for(const id in tm)tm[id]/=L;stopT[r]=tm;curves[r]=new THREE.CatmullRomCurve3(arr);
+  tubes[r]=new THREE.Mesh(new THREE.TubeGeometry(curves[r],600,.09,8,false),new THREE.MeshBasicMaterial({color:r==='A'?0xd7263d:0xf2b134,transparent:true,opacity:r===route?1:.25}));S.add(tubes[r])}}
+ const marks={},labs={},lbox=$('#labels');
+ STOPS.forEach(s=>{const end=s.id==='aanantham';
+  const m=new THREE.Mesh(end?new THREE.OctahedronGeometry(.26):new THREE.SphereGeometry(.15,16,12),new THREE.MeshBasicMaterial({color:end?0xf2c14e:0xffffff}));S.add(m);marks[s.id]=m;
+  const d=document.createElement('span');d.className='lbl';d.textContent=s.name;lbox.appendChild(d);labs[s.id]=d});
+ function place(){terrain.scale.y=vex;STOPS.forEach(s=>{const p=P(s);marks[s.id].position.set(p.x,H(p.x,p.z)*vex+.18,p.z)});buildRoutes()}
+ place();
+ const sl=new THREE.Group();sl.add(new THREE.Mesh(new THREE.SphereGeometry(.2,18,14),new THREE.MeshBasicMaterial({color:0xff2d45})));
+ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:dot(false),color:0xffd36b,transparent:true,depthWrite:false,depthTest:false}));halo.scale.set(1.5,1.5,1);sl.add(halo);S.add(sl);
+ const st={t:0,az:.35,el:.72,dist:20};let cur=null;
+ function setRoute(r){tubes.A.material.opacity=r==='A'?1:.25;tubes.B.material.opacity=r==='B'?1:.25;marks.dalhousie.visible=marks.lakkarmandi.visible=r==='A';marks.chamba.visible=r==='B';st.t=stopT[r][active]??0}
+ setRoute('A');
+ function go(id){const t=stopT[route][id];if(t==null)return;if(hasG)gsap.to(st,{t,duration:1.3,ease:'power2.inOut',overwrite:true});else st.t=t}
+ const clampD=v=>Math.min(45,Math.max(2.5,v));
+ // pointers: one finger spins, two fingers pinch-zoom
+ const ptrs=new Map();let pin=0,pinD=0;const pd=()=>{const[a,b]=[...ptrs.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+ cv.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});try{cv.setPointerCapture(e.pointerId)}catch(_){}if(ptrs.size===2){pin=pd();pinD=st.dist}cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{const pr=ptrs.get(e.pointerId);if(!pr)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size>=2){const d=pd();if(pin>0&&d>0)st.dist=clampD(pinD*pin/d)}
+  else{st.az-=(e.clientX-pr.x)*.008;if(e.pointerType==='mouse'||full)st.el=Math.min(1.45,Math.max(.25,st.el+(e.clientY-pr.y)*.006))}});
+ const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pin=0;if(!ptrs.size)cv.style.cursor='grab'};
+ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',up);
+ cv.addEventListener('wheel',e=>{if(!(e.ctrlKey||full))return;e.preventDefault();st.dist=clampD(st.dist*Math.exp(e.deltaY*.0015))},{passive:false});
+ $('#zin').onclick=()=>st.dist=clampD(st.dist/1.35);$('#zout').onclick=()=>st.dist=clampD(st.dist*1.35);
+ $('#vex').onclick=()=>{vex=vex===1?3:1;const b=$('#vex');b.textContent='Heights ×'+vex;b.setAttribute('aria-pressed',vex===3);place();setRoute(route)};
+ // full screen: real API where allowed, otherwise fill the window
+ let full=false;
+ function fsUI(){full=!!(document.fullscreenElement===box||document.webkitFullscreenElement===box||box.classList.contains('full'));box.classList.toggle('isfull',full);
+  $('#fsi').setAttribute('d',full?'M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6':'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6');$('#fs').setAttribute('aria-label',full?'Exit full screen':'Full screen');
+  if(lenis){full&&box.classList.contains('full')?lenis.stop():lenis.start()}document.body.style.overflow=box.classList.contains('full')?'hidden':'';document.body.classList.toggle('mapfull',box.classList.contains('full'))}
+ $('#fs').onclick=async()=>{if(full){if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(document.webkitFullscreenElement&&document.webkitExitFullscreen)document.webkitExitFullscreen();box.classList.remove('full');fsUI();return}
+  try{if(box.requestFullscreen)await box.requestFullscreen();else if(box.webkitRequestFullscreen)box.webkitRequestFullscreen();else throw 0;if(!document.fullscreenElement&&!document.webkitFullscreenElement)throw 0}catch(_){box.classList.add('full')}fsUI()};
+ document.addEventListener('fullscreenchange',fsUI);document.addEventListener('webkitfullscreenchange',fsUI);
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('full')){box.classList.remove('full');fsUI()}});
+ function size(){const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+ new ResizeObserver(size).observe(box);size();
+ const v=new THREE.Vector3(),v2=new THREE.Vector3(),rt=new THREE.Vector3(),clock=new THREE.Clock(),sbar=$('#sbar'),narrow=$('#north svg');
+ (function loop(){requestAnimationFrame(loop);const tt=clock.getElapsedTime(),w=box.clientWidth,h=box.clientHeight;if(!w)return;
+  const p=curves[route].getPointAt(Math.min(1,Math.max(0,st.t)));sl.position.copy(p);sl.position.y+=.22+Math.sin(tt*3)*.05;halo.material.opacity=.7+Math.sin(tt*4)*.25;
+  if(!ptrs.size&&!RM&&!full)st.az+=.0007;
+  cur=cur?cur.lerp(p,.08):p.clone();
+  C.position.set(cur.x+st.dist*Math.cos(st.el)*Math.sin(st.az),cur.y+st.dist*Math.sin(st.el),cur.z+st.dist*Math.cos(st.el)*Math.cos(st.az));C.lookAt(cur);C.updateMatrixWorld();
+  R.render(S,C);
+  // scale bar measured at the sleigh, and north arrow
+  rt.setFromMatrixColumn(C.matrixWorld,0).normalize();v.copy(cur).project(C);v2.copy(cur).addScaledVector(rt,UPK).project(C);
+  const pxkm=Math.abs(v2.x-v.x)*w/2;if(pxkm>0){const km=[.5,1,2,5,10,20,50].find(k=>k*pxkm>=50)||50;sbar.firstChild.textContent=km+' km';sbar.lastChild.style.width=Math.round(km*pxkm)+'px'}
+  v2.copy(cur);v2.z-=1;v2.project(C);narrow.style.transform=`rotate(${Math.atan2((v2.x-v.x)*w,(v2.y-v.y)*h)}rad)`;
+  for(const id in labs){const d=labs[id],inR=ROUTES[route].includes(id),show=inR&&(full||id===active||id==='harmony'||(id==='aanantham'&&active!=='khajjiar'));
+   if(!show){d.style.display='none';continue}v.copy(marks[id].position).project(C);
+   if(v.z>1||Math.abs(v.x)>1.1||Math.abs(v.y)>1.1){d.style.display='none';continue}
+   d.style.display='block';d.style.left=(v.x*.5+.5)*w+'px';d.style.top=(-v.y*.5+.5)*h+'px';d.classList.toggle('act',id===active)}
+ })();
+ return{go,route:setRoute};
+})();
+
+$$('.rsw .btn').forEach(b=>b.addEventListener('click',()=>{route=b.dataset.r;$$('.rsw .btn').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});if(!ROUTES[route].includes(active))active='banikhet';renderStops();if(MAP)MAP.route(route);setActive(active)}));
+
+/* ---------- snow background ---------- */
+(()=>{
+ if(!window.THREE)return;let R;try{R=new THREE.WebGLRenderer({canvas:$('#snow'),alpha:true})}catch(e){return}
+ R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(60,1,.1,50);C.position.z=10;
+ const small=innerWidth<700,tex=dot(true);
+ function mk(n,size,sp){const g=new THREE.BufferGeometry(),p=new Float32Array(n*3),v=new Float32Array(n*2);
+  for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*26;p[i*3+1]=(Math.random()-.5)*16;p[i*3+2]=Math.random()*7-4;v[i*2]=(Math.random()-.5)*.006;v[i*2+1]=sp*(.6+Math.random()*.8)}
+  g.setAttribute('position',new THREE.BufferAttribute(p,3));const m=new THREE.PointsMaterial({size,map:tex,transparent:true,depthWrite:false,opacity:.9});
+  S.add(new THREE.Points(g,m));return{g,p,v,m,n}}
+ const snow=mk(small?520:1000,.16,.012),spark=mk(small?50:110,.24,.006);
+ function colors(t){const d=t==='dark';snow.m.color.set(d?0xffffff:0x86aed2);spark.m.color.set(d?0xf2c14e:0xc8102e)}
+ themeHooks.push(colors);colors(root.dataset.theme);
+ let W=1,Hh=1;function size(){R.setSize(innerWidth,innerHeight,false);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();Hh=Math.tan(Math.PI/6)*10;W=Hh*C.aspect}
+ addEventListener('resize',size);size();
+ const ptr={x:99,y:99,burst:0};
+ function setP(e){ptr.x=(e.clientX/innerWidth*2-1)*W;ptr.y=-(e.clientY/innerHeight*2-1)*Hh}
+ addEventListener('pointermove',setP,{passive:true});addEventListener('pointerdown',e=>{setP(e);ptr.burst=1},{passive:true});
+ addEventListener('touchmove',e=>{const t=e.touches[0];if(t)setP(t)},{passive:true});
+ let lastY=scrollY,vel=0;const clock=new THREE.Clock();
+ function step(o,t,dy){const{p,v,n}=o,rad=1.6+ptr.burst*2.2;
+  for(let i=0;i<n;i++){const k=i*3;
+   p[k+1]-=v[i*2+1]*(1+Math.min(6,Math.abs(vel)*.08))-dy*.006*(1+p[k+2]*.1);
+   p[k]+=v[i*2]+Math.sin(t*.8+i)*.003+vel*.0004;
+   const dx=p[k]-ptr.x,dz=p[k+1]-ptr.y,d=Math.hypot(dx,dz);
+   if(d<rad&&d>.001){const f=(rad-d)/rad*(.08+ptr.burst*.25);p[k]+=dx/d*f;p[k+1]+=dz/d*f}
+   if(p[k+1]<-9){p[k+1]=9;p[k]=(Math.random()-.5)*26}if(p[k+1]>9.5)p[k+1]=-9;if(p[k]>14)p[k]=-14;if(p[k]<-14)p[k]=14}
+  o.g.attributes.position.needsUpdate=true}
+ (function loop(){requestAnimationFrame(loop);const t=clock.getElapsedTime(),dy=scrollY-lastY;lastY=scrollY;vel=vel*.9+dy*.1;
+  if(!RM){step(snow,t,dy);step(spark,t,dy*.6)}spark.m.opacity=.55+Math.sin(t*3)*.35;ptr.burst*=.93;R.render(S,C)})();
+})();
+
+/* ---------- checklists ---------- */
+const KIT=[['Snow chains for the front wheels (the Brezza is front-wheel drive), tried on once at home','DD'],['Tyre tread checked, and pressures set cold to the door-sticker values','DD'],['Coolant is a proper antifreeze mix','DD'],['Winter washer fluid in, not plain water','DD'],['Battery tested, since cold kills weak ones','DD'],['Offline Google Maps downloaded for Kangra and Chamba','Paulz'],['Christmas playlist downloaded too','Paulz'],['Blankets, gloves, caps and spare socks for everyone','Bibinou'],['Thermos of hot chocolate, plus snacks and water','Jane'],['Torch, power bank and charging cables','Paulz'],['Small shovel or a bag of sand for grip','DD'],['IMD Shimla bulletin checked on 15–16 December','Paulz'],['Souvenir list from Danny Buoy','Bibinou']];
+const DRIVE=['Do the high stretch between about 10 am and 3 pm. Shaded bends ice over early and late.','Go downhill in 2nd gear and brake gently and early.','No sudden steering. ABS helps, but it can\'t stop a slide on ice.','A shiny, wet-looking patch in the shade is probably black ice. Slow right down.','Keep the tank over half full so you can run the heater if you\'re stuck in a queue.','Overnight, leave the car in gear on flat ground instead of using the handbrake, which can freeze, and lift the wipers off the glass.','The back seat stays quiet on the icy bends. That means you, Paulz and Bibinou!'];
+let kit=store.get('dd-kit2',[]);
+const kp=()=>$('#kp').style.width=(kit.length/KIT.length*100)+'%';
+$('#kitlist').innerHTML=KIT.map(([k,w],i)=>`<li><label><input type="checkbox" data-i="${i}"${kit.includes(i)?' checked':''}><span>${k} <span class="who">· ${w}</span></span></label></li>`).join('');kp();
+$('#kitlist').addEventListener('change',e=>{const i=+e.target.dataset.i;kit=e.target.checked?[...new Set([...kit,i])]:kit.filter(x=>x!==i);store.set('dd-kit2',kit);kp()});
+$('#drive').innerHTML=DRIVE.map(d=>`<li>${d}</li>`).join('');
+
+/* ---------- bingo ---------- */
+const PLAY=CREW.filter(m=>m.going);
+const POOL=['Snowy peak','Prayer flags','Monkey on the roadside','HRTC bus','Maggi stall','Deodar forest','Goats on the road','Waterfall','Temple bell','River Ravi','Tea stall chai','Someone in a Christmas cap','Apple crates','A mule or pony','Hairpin bend sign','Snowman','Cows having a nap','Tunnel of trees'];
+let card=store.get('dd-card',null),hits=store.get('dd-hits',{}),who=store.get('dd-who','paulz');
+function newCard(){card=[...POOL].sort(()=>Math.random()-.5).slice(0,9);hits={};store.set('dd-card',card);store.set('dd-hits',hits)}
+if(!card||card.length!==9)newCard();
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const pc=id=>(CREW.find(m=>m.id===id)||{}).c;
+function renderPlayers(){$('#players').innerHTML=PLAY.map(m=>`<button style="--pc:${m.c}" data-id="${m.id}" aria-pressed="${m.id===who}">${m.name}</button>`).join('')}
+function renderBingo(){
+ $('#bingo').innerHTML=card.map((c,i)=>{const h=hits[i];return `<button data-i="${i}" class="${h?'hit':''}" style="${h?`background:${pc(h)}`:''}" aria-pressed="${!!h}">${c}${h?`<small>${CREW.find(m=>m.id===h).name}</small>`:''}</button>`}).join('');
+ const lines=LINES.filter(l=>l.every(i=>hits[i])).length,n=Object.keys(hits).length;
+ const pts=PLAY.map(m=>({m,s:Object.values(hits).filter(x=>x===m.id).length*(m.id==='dd'?2:1)})).sort((a,b)=>b.s-a.s);
+ $('#score').innerHTML=pts.map(({m,s},i)=>`<li><span style="color:${m.c}">${m.name}${i===0&&s>0?' · leading':''}</span><span>${s} pt${s===1?'':'s'}</span></li>`).join('');
+ $('#bmsg').textContent=n===9?`Full card! ${pts[0].m.name} wins the first hot chocolate.`:lines?`Bingo! ${lines} line${lines>1?'s':''}. The spotter of the last square chooses the next song.`:`${n} of 9 spotted`}
+renderPlayers();renderBingo();
+$('#players').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;who=b.dataset.id;store.set('dd-who',who);renderPlayers()});
+$('#bingo').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;if(hits[i])delete hits[i];else hits[i]=who;store.set('dd-hits',hits);renderBingo();
+ if(hasG)gsap.fromTo(`#bingo button[data-i="${i}"]`,{scale:.85},{scale:1,duration:.5,ease:'back.out(3)'})});
+$('#breset').addEventListener('click',()=>{newCard();renderBingo()});
+
+renderStops();
+
+/* ---------- motion: lenis + gsap + scrolltrigger + curtains ---------- */
+const ST=hasG&&window.ScrollTrigger;
+if(hasG){
+ if(ST)gsap.registerPlugin(ScrollTrigger);
+ if(window.Lenis){lenis=new Lenis({lerp:.1,smoothWheel:true});lenis.stop();
+  if(ST)lenis.on('scroll',ScrollTrigger.update);
+  gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+ gsap.to('#car',{y:-2,duration:.35,repeat:-1,yoyo:true,ease:'sine.inOut'});
+ if(ST){
+  gsap.to('#car',{x:270,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:.6}});
+  gsap.to('#scene .m1',{y:10,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:true}});
+  // vertical curtain reveal on every section after the hero
+  $$('section.band:not(#top)').forEach(sec=>{const c=document.createElement('div');c.className='strips';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;z-index:20;pointer-events:none';c.innerHTML='<i></i>'.repeat(6);sec.appendChild(c);
+   gsap.to(c.children,{scaleY:0,transformOrigin:'top',duration:.85,ease:'power3.inOut',stagger:{each:.07,from:'random'},scrollTrigger:{trigger:sec,start:'top 82%',once:true},onComplete:()=>c.remove()})});
+  $$('.rv').forEach(el=>gsap.from(el,{y:40,opacity:0,duration:.8,delay:.35,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}}));
+ }
+}
+// nav: full-screen vertical curtain, jump, reveal
+const pc2=$('#pcurt'),pst=[...pc2.children];let busy=false;
+$$('.top nav a').forEach(a=>a.addEventListener('click',e=>{const t=$(a.getAttribute('href'));if(!t)return;e.preventDefault();
+ const jump=()=>{if(lenis)lenis.scrollTo(t,{offset:-64,immediate:true,force:true});else t.scrollIntoView()};
+ if(!hasG){jump();return}if(busy)return;busy=true;
+ gsap.timeline({onComplete:()=>{busy=false;pc2.style.visibility='hidden'}})
+  .set(pc2,{visibility:'visible'}).set(pst,{scaleY:0,transformOrigin:'bottom'})
+  .to(pst,{scaleY:1,duration:.45,ease:'power3.in',stagger:.05})
+  .add(()=>{jump();if(window.ScrollTrigger)ScrollTrigger.update()})
+  .set(pst,{transformOrigin:'top'})
+  .to(pst,{scaleY:0,duration:.55,ease:'power3.out',stagger:.05},'+=.08')}));
+
+/* ---------- loader exit ---------- */
+function start(music){if(music)setMusic(true);
+ const L=$('#loader');const done=()=>{L.remove();root.classList.remove('loading');if(lenis)lenis.start();if(window.ScrollTrigger)ScrollTrigger.refresh()};
+ if(!hasG){done();return}
+ gsap.timeline({onComplete:done}).to('#loader .lin',{y:-30,opacity:0,duration:.4,ease:'power2.in'})
+  .to('#loader .strips i',{scaleY:0,transformOrigin:'top',duration:.7,ease:'power3.inOut',stagger:.07})
+  .from('.hero h1,.hero .sub',{y:30,opacity:0,duration:.9,stagger:.15,ease:'power3.out'},'-=.3')}
+$('#gom').addEventListener('click',()=>start(true));$('#goq').addEventListener('click',()=>start(false));
+}
+</script>
+</body>
+</html>
