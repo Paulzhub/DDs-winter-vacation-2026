@@ -73,8 +73,14 @@ setTimeout(function(){if(!LD.done){LD.n=LD.total;LD.show()}},9000);
 <style>
 .top{position:sticky;top:0;z-index:30;display:flex;gap:6px;align-items:center;padding:6px max(4vw,12px);background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .top b{font-family:'Mountains of Christmas',serif;font-size:22px;color:var(--red);flex:none}
-.top nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
-.top nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:12px 10px;border-radius:999px}
+.top nav{flex:1;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.mq{display:flex;width:max-content;animation:mq 22s linear infinite}
+.mq:hover,.mq:focus-within{animation-play-state:paused}
+.mq span{display:flex;flex:none}
+.top nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:12px 14px;border-radius:999px;white-space:nowrap}
+.top nav a::after{content:'✦';color:var(--goldf);margin-left:22px;font-size:11px}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.top nav{overflow-x:auto;-webkit-mask-image:none;mask-image:none}.mq .dup{display:none}}
 .ib{flex:none;width:44px;padding:0}
 #theme .sun{display:none}:root[data-theme=dark] #theme .sun{display:block}:root[data-theme=dark] #theme .moon{display:none}
 #music .off{display:block}#music .onn{display:none}#music.on .off{display:none}#music.on .onn{display:block}
@@ -82,7 +88,7 @@ setTimeout(function(){if(!LD.done){LD.n=LD.total;LD.show()}},9000);
 </style>
 <header class="top">
   <b>DD's trip</b>
-  <nav aria-label="Sections"><a href="#crew">Crew</a><a href="#routes">Routes</a><a href="#journey">3D journey</a><a href="#plan">Plan</a><a href="#kit">Snow kit</a><a href="#games">Car games</a></nav>
+  <nav aria-label="Sections"><div class="mq"><span><a href="#crew">Crew</a><a href="#routes">Routes</a><a href="#journey">3D journey</a><a href="#plan">Plan</a><a href="#kit">Snow kit</a><a href="#games">Car games</a></span><span class="dup" aria-hidden="true"><a href="#crew" tabindex="-1">Crew</a><a href="#routes" tabindex="-1">Routes</a><a href="#journey" tabindex="-1">3D journey</a><a href="#plan" tabindex="-1">Plan</a><a href="#kit" tabindex="-1">Snow kit</a><a href="#games" tabindex="-1">Car games</a></span></div></nav>
   <button id="music" class="btn ib" aria-pressed="false" aria-label="Christmas music on or off">
     <svg class="off" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.4"/></svg>
     <svg class="onn" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/></svg>
@@ -135,7 +141,7 @@ setTimeout(function(){if(!LD.done){LD.n=LD.total;LD.show()}},9000);
         <path d="M10 22 L16 8 Q18 4 24 4 H60 Q66 4 69 9 L76 20 Q82 21 82 27 V33 H4 V27 Q4 22 10 22Z" class="body"/>
         <path d="M20 10 H39 V20 H16Z M43 10 H60 L66 20 H43Z" class="win"/>
         <circle cx="25" cy="17" r="3.6" class="sk"/><circle cx="34" cy="17" r="3.6" class="sk"/><circle cx="49" cy="16" r="3.8" class="sk"/><circle cx="58" cy="16" r="3.8" class="sk"/>
-        <path d="M45 14 L49 8 L53 14Z" fill="#c8102e"/><path d="M22 15 L25 10 L28 15Z" fill="#1f6b4b"/>
+        <path d="M54 14 L58 8 L62 14Z" fill="#1f6b4b"/><path d="M31 15 L34 10 L37 15Z" fill="#c8102e"/>
         <circle cx="21" cy="34" r="7.5" class="wh"/><circle cx="21" cy="34" r="3" class="hub"/><circle cx="66" cy="34" r="7.5" class="wh"/><circle cx="66" cy="34" r="3" class="hub"/>
       </g></g>
     </svg>
@@ -157,7 +163,7 @@ setTimeout(function(){if(!LD.done){LD.n=LD.total;LD.show()}},9000);
     <h2>Meet the crew</h2>
     <p>Four are going and one is staying home, huhu. Here's everyone's job for the trip.</p>
     <div class="crew" id="crewlist"></div>
-    <div class="card seat rv"><b>Who sits where:</b> DD drives, Jane rides up front as navigator, and Paulz and Bibinou share the back seat with the snack bag between them as the border. Window-seat arguments are settled by bingo.</div>
+    <div class="card seat rv"><b>Who sits where:</b> Paulz drives, Jane rides up front as navigator, and DD and Bibinou share the back seat with the snack bag between them as the border. Window-seat arguments are settled by bingo.</div>
   </div>
 </section>
 
@@ -265,7 +271,7 @@ body.mapfull #journey{z-index:350}
   <div class="in">
     <h2>Three days, one happy family</h2>
     <div class="days">
-      <article class="card day rv"><h3>Thu 17 · Drive up</h3><ul><li>Hug Danny Buoy goodbye and leave Harmony House by 8 am, with breakfast packed.</li><li>Snacks and fuel in Shahpur. DD fills the tank to the top in Banikhet.</li><li>Pick Route A or B at Banikhet. Jane makes the call, depending on the forecast and what the locals say.</li><li>Check in from 2 pm. Hot chocolate on the terrace.</li></ul></article>
+      <article class="card day rv"><h3>Thu 17 · Drive up</h3><ul><li>Hug Danny Buoy goodbye and leave Harmony House by 8 am, with breakfast packed.</li><li>Snacks and fuel in Shahpur. Paulz fills the tank to the top in Banikhet.</li><li>Pick Route A or B at Banikhet. Jane makes the call, depending on the forecast and what the locals say.</li><li>Check in from 2 pm. Hot chocolate on the terrace.</li></ul></article>
       <article class="card day rv"><h3>Fri 18 · Khajjiar day</h3><ul><li>Morning walk around the meadow and the lake, a 4–5 minute stroll from the resort.</li><li>Visit Khajji Nag temple. Bibinou takes the family photo with the giant Shiva statue behind.</li><li>If the roads are clear, take a short forest walk at Kalatop. If it snows, hold a snowman contest with Bibinou as judge.</li><li>Have an early dinner, video call Danny Buoy and stargaze if the sky clears.</li></ul></article>
       <article class="card day rv"><h3>Sat 19 · Home</h3><ul><li>Check out by 11 am.</li><li>Ask the resort staff which way down is clear, then take that route in reverse.</li><li>Try to be past the high stretch by 3 pm, before the shaded bends ice over.</li><li>Back home to Danny Buoy with souvenirs, and a week left to Christmas.</li></ul></article>
     </div>
@@ -290,7 +296,7 @@ body.mapfull #journey{z-index:350}
     <h2>Getting the Brezza ready for snow</h2>
     <div class="kit">
       <div class="card rv"><h3 style="font-size:28px">Car and kit checklist</h3><p class="small muted" style="margin:0">Each job has a suggested owner. Swap them around as you like.</p><div class="prog"><i id="kp"></i></div><ul class="chk" id="kitlist"></ul></div>
-      <div class="card rv"><h3 style="font-size:28px">DD's rules for snow driving</h3><ul id="drive" style="padding-left:20px;margin:0;display:grid;gap:8px"></ul></div>
+      <div class="card rv"><h3 style="font-size:28px">Paulz's rules for snow driving</h3><ul id="drive" style="padding-left:20px;margin:0;display:grid;gap:8px"></ul></div>
     </div>
   </div>
 </section>
@@ -323,7 +329,7 @@ body.mapfull #journey{z-index:350}
       <div class="card rv">
         <h3 style="font-size:28px">Scoreboard</h3>
         <ul class="score" id="score"></ul>
-        <p>Pick who spotted it, then tap the square. If you get a full row, column or diagonal, you choose the next song. Whoever has the most squares when you reach Khajjiar gets the first hot chocolate. DD's eyes stay on the road, so his squares count double.</p>
+        <p>Pick who spotted it, then tap the square. If you get a full row, column or diagonal, you choose the next song. Whoever has the most squares when you reach Khajjiar gets the first hot chocolate. Paulz's eyes stay on the road, so the driver's squares count double.</p>
         <p class="muted small">Danny Buoy can't play this time, huhu, so send him a photo of the winning card. Squares stay saved on this phone, so the game survives tunnels and bad network.</p>
       </div>
     </div>
@@ -357,10 +363,10 @@ let lenis=null;
 const FACE=(bg,hat,extra='',mouth='M50 80 Q60 89 70 80')=>`<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="${bg}"/>${extra}<circle cx="60" cy="68" r="27" fill="#ecc19a"/><circle cx="50" cy="66" r="3.2" fill="#222"/><circle cx="70" cy="66" r="3.2" fill="#222"/><circle cx="44" cy="75" r="4" fill="#f29a9a" opacity=".6"/><circle cx="76" cy="75" r="4" fill="#f29a9a" opacity=".6"/><path d="${mouth}" stroke="#7a2a2a" stroke-width="3" fill="none" stroke-linecap="round"/>${hat}</svg>`;
 const SANTA='<path d="M30 54 Q58 12 96 46 L90 52 Q62 40 34 58Z" fill="#c8102e"/><rect x="28" y="48" width="64" height="11" rx="5.5" fill="#fff"/><circle cx="96" cy="46" r="7" fill="#fff"/>';
 const CREW=[
- {id:'dd',name:'DD',rel:'Father',going:true,c:'#c8102e',job:'Chief driver and snow-chain champion. His word is final on the road.',svg:FACE('#f6d5d9',SANTA,'','M50 80 Q60 89 70 80')+''},
+ {id:'dd',name:'DD',rel:'Father',going:true,c:'#c8102e',job:'Head of the family and backup driver. Chooses the tea stops and tells the old road stories.',svg:FACE('#f6d5d9',SANTA,'','M50 80 Q60 89 70 80')+''},
  {id:'jane',name:'Jane',rel:'Mother',going:true,c:'#1f7a55',job:'Co-pilot and navigator. Keeper of the route plan and the hot chocolate thermos.',svg:FACE('#d7efe3','<path d="M42 44 q-8-14 -18-14 M36 36 q-10 0 -12-8 M78 44 q8-14 18-14 M84 36 q10 0 12-8" stroke="#7a4a22" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="60" cy="74" r="4.5" fill="#d7263d"/>','<path d="M30 70 Q28 36 60 36 Q92 36 90 70 L90 96 Q76 90 76 70 L44 70 Q44 90 30 96Z" fill="#4a2c1a"/>')},
- {id:'paulz',name:'Paulz',rel:'Eldest son',going:true,c:'#2f6fd0',job:'DJ, map master and builder of this website. Checks the weather every hour.',svg:FACE('#d9e6fb','<path d="M34 52 Q50 8 98 30 L86 50Z" fill="#1f7a55"/><rect x="32" y="46" width="58" height="9" rx="4.5" fill="#f2c14e"/><circle cx="98" cy="30" r="5" fill="#f2c14e"/><path d="M32 66 a28 28 0 0 1 56 0" stroke="#333" stroke-width="5" fill="none"/><rect x="26" y="62" width="10" height="16" rx="4" fill="#333"/><rect x="84" y="62" width="10" height="16" rx="4" fill="#333"/>')},
- {id:'bibi',name:'Bibinou',rel:'Middle child (daughter)',going:true,c:'#b0479b',job:'Bingo referee, chief photographer and judge of the snowman contest.',svg:FACE('#f4dcef','<path d="M34 58 a26 26 0 0 1 52 0" stroke="#b0479b" stroke-width="5" fill="none"/><circle cx="33" cy="66" r="10" fill="#f7a8d8"/><circle cx="87" cy="66" r="10" fill="#f7a8d8"/><path d="M60 40 l-12 -8 v16Z M60 40 l12 -8 v16Z" fill="#c8102e"/>','<path d="M34 64 Q34 38 60 38 Q86 38 86 64 Z" fill="#2b1a10"/>')},
+ {id:'paulz',name:'Paulz',rel:'Eldest son',going:true,c:'#2f6fd0',job:'Chief driver and snow-chain champion. Also built this website and checks the weather every hour.',svg:FACE('#d9e6fb','<path d="M34 52 Q50 8 98 30 L86 50Z" fill="#1f7a55"/><rect x="32" y="46" width="58" height="9" rx="4.5" fill="#f2c14e"/><circle cx="98" cy="30" r="5" fill="#f2c14e"/><path d="M32 66 a28 28 0 0 1 56 0" stroke="#333" stroke-width="5" fill="none"/><rect x="26" y="62" width="10" height="16" rx="4" fill="#333"/><rect x="84" y="62" width="10" height="16" rx="4" fill="#333"/>')},
+ {id:'bibi',name:'Bibinou',rel:'Middle child (daughter)',going:true,c:'#b0479b',job:'DJ, bingo referee, chief photographer and judge of the snowman contest.',svg:FACE('#f4dcef','<path d="M34 58 a26 26 0 0 1 52 0" stroke="#b0479b" stroke-width="5" fill="none"/><circle cx="33" cy="66" r="10" fill="#f7a8d8"/><circle cx="87" cy="66" r="10" fill="#f7a8d8"/><path d="M60 40 l-12 -8 v16Z M60 40 l12 -8 v16Z" fill="#c8102e"/>','<path d="M34 64 Q34 38 60 38 Q86 38 86 64 Z" fill="#2b1a10"/>')},
  {id:'danny',name:'Danny Buoy',rel:'Youngest (and naughtiest)',going:false,c:'#777',job:'Not coming this time, huhu. Guardian of the house, with first pick of the souvenirs.',svg:FACE('#e4e4e4','<path d="M28 50 Q66 6 100 56 L92 58 Q68 34 32 58Z" fill="#c8102e" transform="rotate(-10 60 50)"/><rect x="26" y="46" width="66" height="10" rx="5" fill="#fff" transform="rotate(-10 60 50)"/><circle cx="100" cy="56" r="7" fill="#fff"/><path d="M47 73 q-2 6 0 8 q2 -2 0 -8Z" fill="#6cc3f0"/>','','M50 84 Q60 76 70 84')}
 ];
 $('#crewlist').innerHTML=CREW.map(m=>`<article class="card mem rv${m.going?'':' home'}">${m.svg}<h3>${m.name}</h3><p class="rel">${m.rel}</p><span class="badge">${m.going?'Going on the trip':'Staying home, huhu'}</span><p class="small">${m.job}</p></article>`).join('');
@@ -369,7 +375,7 @@ $('#crewlist').innerHTML=CREW.map(m=>`<article class="card mem rv${m.going?'':' 
 const STOPS=[
  {id:'harmony',name:'Harmony House',lat:32.1971,lon:76.3545,el:1250,tag:'Sidhpur, Dharamshala: the start line',
   t:['Norbulingka Institute is just down the road. Tibetan artists there keep thangka painting, woodcarving and statue-making alive.','Dhauladhar, the snowy wall behind Dharamshala, roughly means "white ridge". Wave goodbye to it, and to Danny Buoy at the gate.','Christmas bonus: St John in the Wilderness, a stone church from the 1850s in the deodar forest near McLeod Ganj, looks lovely in December.'],
-  tip:'Leave by 8 am. Paulz downloads offline Google Maps for the whole area, because the network gets patchy in the hills.'},
+  tip:'Leave by 8 am. Jane downloads offline Google Maps for the whole area, because the network gets patchy in the hills.'},
  {id:'gaggal',name:'Gaggal',lat:32.1651,lon:76.2634,el:770,tag:'Kangra Airport town',
   t:['This is where Kangra Airport is. Bibinou, see if you can spot a plane coming in over the valley.','Kangra Valley gave its name to "Kangra paintings": tiny, detailed 18th-century artworks, often showing Krishna among flowering trees.'],
   tip:'Last easy stretch of wide road, so make it the morning chai stop.'},
@@ -384,19 +390,19 @@ const STOPS=[
   tip:'Make sure you join the highway here and haven\'t been routed through Dunera in Punjab.'},
  {id:'banikhet',name:'Banikhet',lat:32.5496,lon:75.9449,el:1500,tag:'The fork in the road',
   t:['The river you follow on Route B is the Ravi, one of the five rivers that gave Punjab its name ("panj aab" means five waters). You follow a Punjab river without ever entering Punjab!','Route A turns up to Dalhousie here. Route B rolls downhill towards Chamba and the Chamera Lake reservoir.'],
-  tip:'DD fills the tank to the top here, and asks a local driver whether Lakkarmandi is open.'},
+  tip:'Paulz fills the tank to the top here, and DD asks a local driver whether Lakkarmandi is open.'},
  {id:'dalhousie',name:'Dalhousie',lat:32.5387,lon:75.9710,el:1970,tag:'Old hill station on five hills',
   t:['The British founded it in 1854 and named it after Lord Dalhousie, the Governor-General of India at the time.','Rabindranath Tagore came here as a 12-year-old in 1873, and Subhas Chandra Bose spent months here in 1937.','St John\'s Church (1863) near Gandhi Chowk is one of the town\'s oldest churches. It\'s a good spot for a Christmas family photo.'],
   tip:'Gandhi Chowk has hot snacks and clean washrooms. Stretch your legs before the forest climb.'},
  {id:'lakkarmandi',name:'Lakkarmandi',lat:32.5343,lon:76.0155,el:2400,tag:'Highest point on Route A',
   t:['The name means "timber market", from when deodar logs were traded here.','It\'s the gateway to Kalatop Wildlife Sanctuary and to Dainkund Peak (2,755 m). The wind in the trees at Dainkund hums, which is why locals call it the singing hill.'],
-  tip:'This is the stretch most likely to have snow. DD puts the chains on the front wheels before the ice, not on it.'},
+  tip:'This is the stretch most likely to have snow. Paulz puts the chains on the front wheels before the ice, not on it, with DD inspecting.'},
  {id:'chamba',name:'Chamba',lat:32.5534,lon:76.1258,el:1000,tag:'Low valley town on the Ravi',
   t:['The Chamba rumal is a handkerchief embroidered so neatly that it looks the same on both sides. It has its own GI tag, and it makes a perfect souvenir for Danny Buoy.','The Chaugan is a big green in the middle of town, and the Bhuri Singh Museum has been open since 1908.','Try Chamba chukh, a fiery local chilli sauce. Grown-ups only!'],
   tip:'Have lunch here. The last 22 km to Khajjiar is narrow and twisty, so whoever gets carsick takes the window seat.'},
  {id:'khajjiar',name:'Khajjiar',lat:32.5533,lon:76.0615,el:1920,tag:'The "Mini Switzerland of India"',
   t:['In 1992 a Swiss diplomat officially nicknamed Khajjiar "Mini Switzerland". A stone from here was sent to Switzerland to sit in Bern.','The Khajji Nag temple by the meadow, dedicated to a serpent god, dates back to around the 12th century.','The meadow sits at about 1,920 m, ringed by deodar trees, with a small lake in the middle.'],
-  tip:'Snowball fights on the meadow are allowed. Snowballs aimed at DD are not.'},
+  tip:'Snowball fights on the meadow are allowed. Snowballs aimed at Paulz, the driver, are not.'},
  {id:'aanantham',name:'Aanantham Country Resort',lat:32.5525,lon:76.0640,el:1930,tag:'Home for two nights',
   t:['It\'s a 4–5 minute walk from Khajjiar Lake and the Khajji Nag temple.','Check-in is from 2 pm and check-out is by 11 am. There\'s a garden, a terrace and a kids\' play area.'],
   tip:'Park facing downhill, leave the car in gear instead of relying on the handbrake, and lift the wipers off the glass overnight.'}
@@ -580,8 +586,8 @@ $$('.rsw .btn').forEach(b=>b.addEventListener('click',()=>{route=b.dataset.r;$$(
 })();
 
 /* ---------- checklists ---------- */
-const KIT=[['Snow chains for the front wheels (the Brezza is front-wheel drive), tried on once at home','DD'],['Tyre tread checked, and pressures set cold to the door-sticker values','DD'],['Coolant is a proper antifreeze mix','DD'],['Winter washer fluid in, not plain water','DD'],['Battery tested, since cold kills weak ones','DD'],['Offline Google Maps downloaded for Kangra and Chamba','Paulz'],['Christmas playlist downloaded too','Paulz'],['Blankets, gloves, caps and spare socks for everyone','Bibinou'],['Thermos of hot chocolate, plus snacks and water','Jane'],['Torch, power bank and charging cables','Paulz'],['Small shovel or a bag of sand for grip','DD'],['IMD Shimla bulletin checked on 15–16 December','Paulz'],['Souvenir list from Danny Buoy','Bibinou']];
-const DRIVE=['Do the high stretch between about 10 am and 3 pm. Shaded bends ice over early and late.','Go downhill in 2nd gear and brake gently and early.','No sudden steering. ABS helps, but it can\'t stop a slide on ice.','A shiny, wet-looking patch in the shade is probably black ice. Slow right down.','Keep the tank over half full so you can run the heater if you\'re stuck in a queue.','Overnight, leave the car in gear on flat ground instead of using the handbrake, which can freeze, and lift the wipers off the glass.','The back seat stays quiet on the icy bends. That means you, Paulz and Bibinou!'];
+const KIT=[['Snow chains for the front wheels (the Brezza is front-wheel drive), tried on once at home','Paulz'],['Tyre tread checked, and pressures set cold to the door-sticker values','Paulz'],['Coolant is a proper antifreeze mix','Paulz'],['Winter washer fluid in, not plain water','DD'],['Battery tested, since cold kills weak ones','Paulz'],['Offline Google Maps downloaded for Kangra and Chamba','Jane'],['Christmas playlist downloaded too','Bibinou'],['Blankets, gloves, caps and spare socks for everyone','Bibinou'],['Thermos of hot chocolate, plus snacks and water','Jane'],['Torch, power bank and charging cables','Paulz'],['Small shovel or a bag of sand for grip','DD'],['IMD Shimla bulletin checked on 15–16 December','Paulz'],['Souvenir list from Danny Buoy','Bibinou']];
+const DRIVE=['Do the high stretch between about 10 am and 3 pm. Shaded bends ice over early and late.','Go downhill in 2nd gear and brake gently and early.','No sudden steering. ABS helps, but it can\'t stop a slide on ice.','A shiny, wet-looking patch in the shade is probably black ice. Slow right down.','Keep the tank over half full so you can run the heater if you\'re stuck in a queue.','Overnight, leave the car in gear on flat ground instead of using the handbrake, which can freeze, and lift the wipers off the glass.','The back seat stays quiet on the icy bends. That means you, DD and Bibinou!'];
 let kit=store.get('dd-kit2',[]);
 const kp=()=>$('#kp').style.width=(kit.length/KIT.length*100)+'%';
 $('#kitlist').innerHTML=KIT.map(([k,w],i)=>`<li><label><input type="checkbox" data-i="${i}"${kit.includes(i)?' checked':''}><span>${k} <span class="who">· ${w}</span></span></label></li>`).join('');kp();
@@ -600,7 +606,7 @@ function renderPlayers(){$('#players').innerHTML=PLAY.map(m=>`<button style="--p
 function renderBingo(){
  $('#bingo').innerHTML=card.map((c,i)=>{const h=hits[i];return `<button data-i="${i}" class="${h?'hit':''}" style="${h?`background:${pc(h)}`:''}" aria-pressed="${!!h}">${c}${h?`<small>${CREW.find(m=>m.id===h).name}</small>`:''}</button>`}).join('');
  const lines=LINES.filter(l=>l.every(i=>hits[i])).length,n=Object.keys(hits).length;
- const pts=PLAY.map(m=>({m,s:Object.values(hits).filter(x=>x===m.id).length*(m.id==='dd'?2:1)})).sort((a,b)=>b.s-a.s);
+ const pts=PLAY.map(m=>({m,s:Object.values(hits).filter(x=>x===m.id).length*(m.id==='paulz'?2:1)})).sort((a,b)=>b.s-a.s);
  $('#score').innerHTML=pts.map(({m,s},i)=>`<li><span style="color:${m.c}">${m.name}${i===0&&s>0?' · leading':''}</span><span>${s} pt${s===1?'':'s'}</span></li>`).join('');
  $('#bmsg').textContent=n===9?`Full card! ${pts[0].m.name} wins the first hot chocolate.`:lines?`Bingo! ${lines} line${lines>1?'s':''}. The spotter of the last square chooses the next song.`:`${n} of 9 spotted`}
 renderPlayers();renderBingo();
@@ -622,9 +628,9 @@ if(hasG){
  if(ST){
   gsap.to('#car',{x:270,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:.6}});
   gsap.to('#scene .m1',{y:10,ease:'none',scrollTrigger:{trigger:'#top',start:'top top',end:'bottom top',scrub:true}});
-  // vertical curtain reveal on every section after the hero
+  // vertical curtain: opens as each section comes into view, closes again on the way back up, every time
   $$('section.band:not(#top)').forEach(sec=>{const c=document.createElement('div');c.className='strips';c.setAttribute('aria-hidden','true');c.style.cssText='position:absolute;inset:0;z-index:20;pointer-events:none';c.innerHTML='<i></i>'.repeat(6);sec.appendChild(c);
-   gsap.to(c.children,{scaleY:0,transformOrigin:'top',duration:.85,ease:'power3.inOut',stagger:{each:.07,from:'random'},scrollTrigger:{trigger:sec,start:'top 82%',once:true},onComplete:()=>c.remove()})});
+   gsap.to(c.children,{scaleY:0,transformOrigin:'top',duration:.85,ease:'power3.inOut',stagger:{each:.07,from:'start'},scrollTrigger:{trigger:sec,start:'top 82%',toggleActions:'play none none reverse'}})});
   $$('.rv').forEach(el=>gsap.from(el,{y:40,opacity:0,duration:.8,delay:.35,ease:'power2.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}}));
  }
 }
